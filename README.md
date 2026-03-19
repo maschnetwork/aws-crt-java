@@ -1,262 +1,379 @@
-## AWS CRT Java
+<p align="center">
+  <h1 align="center">AWS CRT Java</h1>
+  <p align="center">
+    <strong>High-performance Java bindings for the AWS Common Runtime</strong>
+  </p>
+</p>
 
-Java Bindings for the AWS Common Runtime
+<p align="center">
+  <a href="https://github.com/awslabs/aws-crt-java/actions"><img src="https://img.shields.io/github/actions/workflow/status/awslabs/aws-crt-java/ci.yml?branch=main&style=flat-square&logo=github&label=CI" alt="Build Status"></a>
+  <a href="https://search.maven.org/artifact/software.amazon.awssdk.crt/aws-crt"><img src="https://img.shields.io/maven-central/v/software.amazon.awssdk.crt/aws-crt?style=flat-square&logo=apache-maven&label=Maven%20Central" alt="Maven Central"></a>
+  <a href="https://github.com/awslabs/aws-crt-java/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue?style=flat-square" alt="License"></a>
+  <a href="https://www.java.com"><img src="https://img.shields.io/badge/Java-8%2B-orange?style=flat-square&logo=openjdk" alt="Java 8+"></a>
+</p>
 
-## License
+<p align="center">
+  <a href="https://awslabs.github.io/aws-crt-java/">API Docs</a> &bull;
+  <a href="#getting-started">Getting Started</a> &bull;
+  <a href="#samples">Samples</a> &bull;
+  <a href="https://github.com/awslabs/aws-crt-java/issues">Issues</a>
+</p>
 
-This library is licensed under the Apache 2.0 License.
+---
 
-*__Jump To:__*
+AWS CRT Java provides Java/JNI bindings for the [AWS Common Runtime](https://docs.aws.amazon.com/sdkref/latest/guide/common-runtime.html) -- a collection of high-performance C libraries that power networking, cryptography, and protocol support across AWS SDKs. It delivers native-level performance for TLS, HTTP, MQTT, and S3 operations directly from Java.
 
-* [Platform Specific Building](#platform)
-    * [Linux/Unix](#linuxunix)
-    * [OSX](#osx)
-    * [Windows](#windows)
-    * [Android](./android/ANDROID.md)
-* [Java CRT Documentation](https://awslabs.github.io/aws-crt-java/)
-* [Installing](#installing)
-* [Platform-Specific JARs](#platform-specific-jars)
-* [System Properties](#system-properties)
-* [TLS Behavior](#tls-behavior)
-* [Testing](#testing)
-* [IDEs](#ides)
-* [Debugging](#debugging)
+## Feature Highlights
 
+- **Networking** -- TLS, sockets, event loops, host resolution, and client/server bootstrap (`io`)
+- **HTTP** -- HTTP/1.1 and HTTP/2 clients, connection pooling, and proxy support (`http`)
+- **MQTT 3.1.1 & 5.0** -- Full-featured MQTT clients for IoT workloads (`mqtt`, `mqtt5`)
+- **S3** -- High-throughput S3 client with transfer acceleration, multipart uploads, and checksums (`s3`)
+- **Auth** -- AWS credentials management, SigV4 request signing (`auth`)
+- **Checksums** -- CRC32, CRC32C, and more (`checksums`)
+- **Event Stream** -- Event stream protocol support (`eventstream`)
+- **Crypto** -- Hashing, HMAC, and cryptographic abstractions (`cal`)
+- **Cross-platform** -- Linux, macOS, Windows, and Android from a single dependency
+- **FIPS** -- FIPS-compliant builds available on select platforms
+- **Native TLS** -- Uses OS-native TLS libraries for best performance and security
 
-## Platform
+## Table of Contents
 
-### Linux/Unix
-Requirements:
-* Clang 3.9+ or GCC 4.4+
-* cmake 3.1+
-* Java: Any JDK8 or above, ensure `JAVA_HOME` is set
-* Maven
+- [Getting Started](#getting-started)
+  - [Maven](#maven)
+  - [Gradle](#gradle)
+- [Platform-Specific JARs](#platform-specific-jars)
+  - [Available Classifiers](#available-classifiers)
+  - [Auto-Detect with os-maven-plugin](#auto-detect-with-os-maven-plugin)
+- [FIPS Compliance](#fips-compliance)
+- [System Properties](#system-properties)
+- [TLS Behavior](#tls-behavior)
+  - [macOS-Specific TLS Behavior](#macos-specific-tls-behavior)
+- [Building from Source](#building-from-source)
+  - [Linux / Unix](#linux--unix)
+  - [macOS](#macos)
+  - [Windows](#windows)
+  - [Android](#android)
+- [Testing](#testing)
+- [IDE Support](#ide-support)
+- [Debugging Native Code](#debugging-native-code)
+- [Samples](#samples)
+- [Contributing](#contributing)
+- [License](#license)
 
-Building:
-1) `apt-get install cmake3 maven openjdk-8-jdk-headless -y`
-2) `git clone https://github.com/awslabs/aws-crt-java.git`
-3) `cd aws-crt-java`
-4) `git submodule update --init --recursive`
-5) `mvn compile`
+## Getting Started
 
-### OSX
-Requirements:
-* cmake 3.1
-* ninja
-* Java: Any JDK8 or above, ensure `JAVA_HOME` is set
-* Maven
+### Maven
 
-Building:
-1) `brew install maven cmake` (if you have homebrew installed, otherwise install these manually)
-2) `git clone https://github.com/awslabs/aws-crt-java.git`
-3) `cd aws-crt-java`
-4) `git submodule update --init --recursive`
-5) `mvn compile`
+Add the following dependency to your `pom.xml`:
 
-### Windows
-Requirements:
-* Visual Studio 2015 or above
-* CMake 3.1
-* Java: Any JDK8 or above, ensure `JAVA_HOME` is set
-* Maven
+```xml
+<dependency>
+    <groupId>software.amazon.awssdk.crt</groupId>
+    <artifactId>aws-crt</artifactId>
+    <version>LATEST_VERSION</version>
+</dependency>
+```
 
-Building:
-1) `choco install maven` (if you have chocolatey installed), otherwise install maven and the JDK manually
-2) `git clone https://github.com/awslabs/aws-crt-java.git`
-3) `cd aws-crt-java`
-4) `git submodule update --init --recursive`
-5) `mvn compile`
+> Find the latest version on [Maven Central](https://search.maven.org/artifact/software.amazon.awssdk.crt/aws-crt/).
 
-NOTE: Make sure you run this from a VS Command Prompt or have run `VCVARSALL.BAT` in your current shell so
-CMake can find Visual Studio.
+### Gradle
 
-## Documentation
-[Java CRT Documentation](https://awslabs.github.io/aws-crt-java/)
+Add the following to your `build.gradle`:
 
-## Installing
-From the aws-crt-java directory:
-```mvn install```
-From maven: (https://search.maven.org/artifact/software.amazon.awssdk.crt/aws-crt/)
+```groovy
+dependencies {
+    implementation 'software.amazon.awssdk.crt:aws-crt:LATEST_VERSION'
+}
+```
+
+Or in `build.gradle.kts`:
+
+```kotlin
+dependencies {
+    implementation("software.amazon.awssdk.crt:aws-crt:LATEST_VERSION")
+}
+```
 
 ## Platform-Specific JARs
 
-The `aws-crt` JAR in Maven Central is a large "uber" jar that contains compiled C libraries for many different platforms (Windows, Linux, etc). If size is an issue, you can pick a smaller platform-specific JAR by setting the `<classifier>`.
+The default `aws-crt` JAR on Maven Central is a large **uber JAR** containing compiled native libraries for all supported platforms (Windows, Linux, macOS, etc.).
 
-Sample to use classifier from aws-crt:
-``` xml
-        <!-- Platform-specific Linux x86_64 JAR -->
-        <dependency>
-            <groupId>software.amazon.awssdk.crt</groupId>
-            <artifactId>aws-crt</artifactId>
-            <version>0.20.5</version>
-            <classifier>linux-x86_64</classifier>
-        </dependency>
+If JAR size is a concern, you can use a **platform-specific JAR** by setting a Maven `<classifier>`:
+
+```xml
+<!-- Platform-specific Linux x86_64 JAR (smaller) -->
+<dependency>
+    <groupId>software.amazon.awssdk.crt</groupId>
+    <artifactId>aws-crt</artifactId>
+    <version>LATEST_VERSION</version>
+    <classifier>linux-x86_64</classifier>
+</dependency>
 ```
 
-``` xml
-        <!-- "Uber" JAR that works on all platforms -->
-        <dependency>
-            <groupId>software.amazon.awssdk.crt</groupId>
-            <artifactId>aws-crt</artifactId>
-            <version>0.20.5</version>
-        </dependency>
-```
+### Available Classifiers
 
-### Available classifiers
+| Classifier | Platform | Auto-Detect |
+|---|---|:---:|
+| `linux-x86_64` | Linux x86 64-bit | Yes |
+| `linux-x86_32` | Linux x86 32-bit | Yes |
+| `linux-aarch_64` | Linux ARM 64-bit | Yes |
+| `linux-armv6` | Linux ARMv6 | No |
+| `linux-armv7` | Linux ARMv7 | No |
+| `linux-x86_64-musl` | Linux x86 64-bit (musl) | No |
+| `linux-aarch_64-musl` | Linux ARM 64-bit (musl) | No |
+| `linux-armv7-musl` | Linux ARMv7 (musl) | No |
+| `osx-x86_64` | macOS x86 64-bit | Yes |
+| `osx-aarch_64` | macOS ARM 64-bit (Apple Silicon) | Yes |
+| `windows-x86_64` | Windows x86 64-bit | Yes |
+| `windows-x86_32` | Windows x86 32-bit | Yes |
+| `fips-where-available` | Uber JAR with FIPS (see [below](#fips-compliance)) | No |
 
-- linux-armv6 (no auto-detect)
-- linux-armv7 (no auto-detect)
-- linux-aarch_64
-- linux-x86_32
-- linux-x86_64
-- linux-x86_64-musl (no auto-detect)
-- linux-armv7-musl (no auto-detect)
-- linux-aarch_64-musl (no auto-detect)
-- osx-aarch_64
-- osx-x86_64
-- windows-x86_32
-- windows-x86_64
-- fips-where-available (no auto-detect)
+### Auto-Detect with os-maven-plugin
 
-### Auto-detect
+The [os-maven-plugin](https://github.com/trustin/os-maven-plugin) can automatically detect your platform's classifier at build time:
 
-The [os-maven-plugin](https://github.com/trustin/os-maven-plugin) can automatically detect your platform's classifier at build time.
-
-**NOTES**: The auto-detected `linux-arm_32` platform classifier is not supported, you must specify `linux-armv6` or `linux-armv7`.
-Additionally, musl vs glibc detection is not supported either.  If you are deploying to a musl-based system and wish to use
-a classifier-based jar, you must specify the classifier name yourself.
-
-``` xml
+```xml
 <build>
-        <extensions>
-            <!-- Generate os.detected.classifier property -->
-            <extension>
-                <groupId>kr.motd.maven</groupId>
-                <artifactId>os-maven-plugin</artifactId>
-                <version>1.7.0</version>
-            </extension>
-        </extensions>
- </build>
+    <extensions>
+        <extension>
+            <groupId>kr.motd.maven</groupId>
+            <artifactId>os-maven-plugin</artifactId>
+            <version>1.7.0</version>
+        </extension>
+    </extensions>
+</build>
 
- <dependencies>
-        <dependency>
-            <groupId>software.amazon.awssdk.crt</groupId>
-            <artifactId>aws-crt</artifactId>
-            <version>0.20.5</version>
-            <classifier>${os.detected.classifier}</classifier>
-        </dependency>
-  <dependencies>
+<dependencies>
+    <dependency>
+        <groupId>software.amazon.awssdk.crt</groupId>
+        <artifactId>aws-crt</artifactId>
+        <version>LATEST_VERSION</version>
+        <classifier>${os.detected.classifier}</classifier>
+    </dependency>
+</dependencies>
 ```
+
+> [!NOTE]
+> **Limitations of auto-detect:**
+> - The auto-detected `linux-arm_32` classifier is **not supported**. You must specify `linux-armv6` or `linux-armv7` manually.
+> - musl vs glibc detection is **not supported**. If deploying to a musl-based system, specify the classifier explicitly.
 
 ## FIPS Compliance
 
-Currently the classifier `fips-where-available` provides an "uber" jar with FIPS compliance on *some platforms*.
+The `fips-where-available` classifier provides an uber JAR with FIPS-compliant native libraries on **select platforms**. Platforms without FIPS compliance are also included for compatibility.
 
-Platforms without FIPS compliance are also included in this jar, for compatibility's sake. Check `CRT.isFIPS()` at runtime to ensure you are on a FIPS compliant platform. The current breakdown is:
-* **FIPS compliant**: linux-aarch_64, linux-x86_64
-* **NOT compliant**: linux-armv6, linux-armv7, linux-armv7-musl, linux-aarch_64-musl, linux-x86_32, linux-x86_64-musl, osx-aarch_64, osx-x86_64, windows-x86_32, windows-x86_64
+Use `CRT.isFIPS()` at runtime to verify that you are running on a FIPS-compliant platform.
+
+| Status | Platforms |
+|---|---|
+| **FIPS compliant** | `linux-x86_64`, `linux-aarch_64` |
+| **Not compliant** | `linux-armv6`, `linux-armv7`, `linux-armv7-musl`, `linux-aarch_64-musl`, `linux-x86_32`, `linux-x86_64-musl`, `osx-aarch_64`, `osx-x86_64`, `windows-x86_32`, `windows-x86_64` |
 
 > [!WARNING]
-> The classifier, and platforms with FIPS compliance are subject to change in the future.
-
+> The classifier name and the set of FIPS-compliant platforms are subject to change in the future.
 
 ## System Properties
 
-- To enable logging, set `aws.crt.log.destination` or `aws.crt.log.level`:
-    - `aws.crt.log.level` - Log level. May be: "None", "Fatal", "Error", "Warn" (default), "Info", "Debug", "Trace".
-    - `aws.crt.log.destination` - Log destination. May be: "Stderr" (default), "Stdout", "File", "None".
-    - `aws.crt.log.filename` - File to use when `aws.crt.log.destination` is "File".
-- `aws.crt.libc` - (Linux only) Set to "musl" or "glibc" if CRT cannot properly detect which to use.
-- `aws.crt.lib.dir` - Set directory where CRT may extract its native library (by default, `java.io.tmpdir` is used)
-- `aws.crt.memory.tracing` - May be: "0" (default, no tracing), "1" (track bytes), "2" (more detail).
-    Allows the CRT.nativeMemory() and CRT.dumpNativeMemory() functions to report native memory usage.
+Configure CRT behavior at runtime using the following Java system properties:
+
+| Property | Description | Values |
+|---|---|---|
+| `aws.crt.log.level` | Log verbosity level | `None`, `Fatal`, `Error`, `Warn` (default), `Info`, `Debug`, `Trace` |
+| `aws.crt.log.destination` | Where logs are written | `Stderr` (default), `Stdout`, `File`, `None` |
+| `aws.crt.log.filename` | Log file path (when destination is `File`) | File path |
+| `aws.crt.libc` | Override C library detection (Linux only) | `musl`, `glibc` |
+| `aws.crt.lib.dir` | Directory for extracting native libraries | Directory path (default: `java.io.tmpdir`) |
+| `aws.crt.memory.tracing` | Enable native memory tracking | `0` (off, default), `1` (track bytes), `2` (detailed) |
+
+When memory tracing is enabled (`1` or `2`), you can use `CRT.nativeMemory()` and `CRT.dumpNativeMemory()` to inspect native memory usage.
 
 ## TLS Behavior
 
-The CRT uses native libraries for TLS, rather than Java's typical
-Secure Socket Extension (JSSE), KeyStore, and TrustStore.
-On [Windows](https://learn.microsoft.com/en-us/windows/win32/security) and
-[Apple](https://developer.apple.com/documentation/security) devices,
-the built-in OS libraries are used.
-On Linux/Unix/etc [s2n-tls](https://github.com/aws/s2n-tls) is used.
+AWS CRT uses **native OS TLS libraries** instead of Java's Secure Socket Extension (JSSE), KeyStore, and TrustStore:
 
-If you need to add certificates to the trust store, add them to your OS trust store.
-The CRT does not use the Java TrustStore. For more customization options, see
-[TlsContextOptions](https://awslabs.github.io/aws-crt-java/software/amazon/awssdk/crt/io/TlsContextOptions.html) and
-[TlsConnectionOptions](https://awslabs.github.io/aws-crt-java/software/amazon/awssdk/crt/io/TlsConnectionOptions.html).
+| Platform | TLS Implementation |
+|---|---|
+| Windows | [Built-in OS security libraries](https://learn.microsoft.com/en-us/windows/win32/security) |
+| macOS / iOS | [Apple Security framework](https://developer.apple.com/documentation/security) |
+| Linux / Unix | [s2n-tls](https://github.com/aws/s2n-tls) |
 
-### Mac-Only TLS Behavior
+> [!IMPORTANT]
+> The CRT **does not use** the Java TrustStore. To add certificates to the trust store, add them to your **OS trust store** instead.
 
-Please note that on Mac, once a private key is used with a certificate, that certificate-key pair is imported into the Mac Keychain. All subsequent uses of that certificate will use the stored private key and ignore anything passed in programmatically.  Beginning in v0.6.6, when a stored private key from the Keychain is used, the following will be logged at the "info" log level:
+For advanced TLS customization, see [TlsContextOptions](https://awslabs.github.io/aws-crt-java/software/amazon/awssdk/crt/io/TlsContextOptions.html) and [TlsConnectionOptions](https://awslabs.github.io/aws-crt-java/software/amazon/awssdk/crt/io/TlsConnectionOptions.html).
+
+### macOS-Specific TLS Behavior
+
+On macOS, once a private key is used with a certificate, that certificate-key pair is imported into the Mac Keychain. All subsequent uses of that certificate will use the stored private key and ignore anything passed in programmatically.
+
+When a stored key from the Keychain is used (starting in v0.6.6), the following is logged at the `info` level:
 
 ```
-static: certificate has an existing certificate-key pair that was previously imported into the Keychain.  Using key from Keychain instead of the one provided.
+static: certificate has an existing certificate-key pair that was previously imported into the Keychain.
+Using key from Keychain instead of the one provided.
 ```
+
+## Building from Source
+
+### Linux / Unix
+
+**Requirements:** Clang 3.9+ or GCC 4.4+, CMake 3.1+, JDK 8+ (`JAVA_HOME` set), Maven
+
+```bash
+# Install dependencies (Debian/Ubuntu)
+apt-get install cmake3 maven openjdk-8-jdk-headless -y
+
+# Clone and build
+git clone https://github.com/awslabs/aws-crt-java.git
+cd aws-crt-java
+git submodule update --init --recursive
+mvn compile
+```
+
+### macOS
+
+**Requirements:** CMake 3.1+, Ninja, JDK 8+ (`JAVA_HOME` set), Maven
+
+```bash
+# Install dependencies via Homebrew
+brew install maven cmake
+
+# Clone and build
+git clone https://github.com/awslabs/aws-crt-java.git
+cd aws-crt-java
+git submodule update --init --recursive
+mvn compile
+```
+
+### Windows
+
+**Requirements:** Visual Studio 2015+, CMake 3.1+, JDK 8+ (`JAVA_HOME` set), Maven
+
+```powershell
+# Install dependencies via Chocolatey
+choco install maven
+
+# Clone and build
+git clone https://github.com/awslabs/aws-crt-java.git
+cd aws-crt-java
+git submodule update --init --recursive
+mvn compile
+```
+
+> [!NOTE]
+> Run the build from a **Visual Studio Developer Command Prompt**, or ensure you have run `VCVARSALL.BAT` in your current shell so CMake can find Visual Studio.
+
+### Android
+
+For Android build instructions, see the [Android Guide](./android/ANDROID.md).
 
 ## Testing
-Many tests require environment variables to be set. These environment variables are translated at runtime to system properties for use by the tests. These tests will be quietly skipped if the properties they require are not set.
 
-Environment variables can be set like so:
+Many tests require AWS IoT resources and will be **silently skipped** if the required environment variables are not set.
+
+Set environment variables before running tests:
+
+```bash
+export AWS_TEST_MQTT311_IOT_CORE_HOST="your-iot-endpoint"
+export AWS_TEST_MQTT311_IOT_CORE_RSA_CERT="/path/to/certificate.pem.crt"
+export AWS_TEST_MQTT311_IOT_CORE_RSA_KEY="/path/to/private.pem.key"
+export AWS_TEST_MQTT311_ROOT_CA="/path/to/AmazonRootCA1.pem"
 ```
-export ENV_VARIABLE_NAME="<variable value>"
-```
-Many tests require that you have [set up](https://console.aws.amazon.com/iot) an AWS IoT Thing.
 
-Partial list of environment variables:
-- `AWS_TEST_MQTT311_IOT_CORE_HOST`: AWS IoT service endpoint hostname for MQTT3
-- `AWS_TEST_MQTT311_IOT_CORE_RSA_CERT`: Path to the IoT thing certificate for MQTT3
-- `AWS_TEST_MQTT311_IOT_CORE_RSA_KEY`: Path to the IoT thing private key for MQTT3
-- `AWS_TEST_MQTT311_IOT_CORE_ECC_CERT`: Path to the IoT thing with EC-based certificate for MQTT3
-- `AWS_TEST_MQTT311_IOT_CORE_ECC_KEY`: Path to the IoT thing with ECC private key for MQTT3 (The ECC key file should only contains the ECC Private Key section to working on MacOS.)
-- `AWS_TEST_MQTT311_ROOT_CA`: Path to the root certificate
-- `AWS_TEST_HTTP_PROXY_HOST`: Hostname of proxy
-- `AWS_TEST_HTTP_PROXY_PORT`: Port of proxy
-- `NETWORK_TESTS_DISABLED`: Set this if tests are running in a constrained environment where network access is not guaranteed/allowed.
+<details>
+<summary><strong>All environment variables</strong></summary>
 
-Other Environment Variables that can be set can be found in the `SetupTestProperties()` function in [CrtTestFixture.java](https://github.com/awslabs/aws-crt-java/blob/main/src/test/java/software/amazon/awssdk/crt/test/CrtTestFixture.java)
+| Variable | Description |
+|---|---|
+| `AWS_TEST_MQTT311_IOT_CORE_HOST` | AWS IoT endpoint hostname (MQTT3) |
+| `AWS_TEST_MQTT311_IOT_CORE_RSA_CERT` | Path to IoT thing RSA certificate (MQTT3) |
+| `AWS_TEST_MQTT311_IOT_CORE_RSA_KEY` | Path to IoT thing RSA private key (MQTT3) |
+| `AWS_TEST_MQTT311_IOT_CORE_ECC_CERT` | Path to IoT thing EC certificate (MQTT3) |
+| `AWS_TEST_MQTT311_IOT_CORE_ECC_KEY` | Path to IoT thing ECC private key (MQTT3)* |
+| `AWS_TEST_MQTT311_ROOT_CA` | Path to root CA certificate |
+| `AWS_TEST_HTTP_PROXY_HOST` | Proxy hostname |
+| `AWS_TEST_HTTP_PROXY_PORT` | Proxy port |
+| `NETWORK_TESTS_DISABLED` | Set to disable network-dependent tests |
 
-These can be set persistently via Maven settings (usually in `~/.m2/settings.xml`):
+\* The ECC key file should contain only the EC Private Key section to work on macOS.
+
+See [`CrtTestFixture.java`](https://github.com/awslabs/aws-crt-java/blob/main/src/test/java/software/amazon/awssdk/crt/test/CrtTestFixture.java) for the full list.
+
+</details>
+
+### Persistent Test Configuration
+
+You can configure test properties persistently via Maven settings (`~/.m2/settings.xml`):
+
 ```xml
 <settings>
-    ...
   <profiles>
     <profile>
-        <activation>
-            <activeByDefault>true</activeByDefault>
-        </activation>
-        <properties>
-            <crt.test.endpoint>XXXXXXXXXX-ats.iot.us-east-1.amazonaws.com</crt.test.endpoint>
-            <crt.test.certificate>/path/to/XXXXXXXX-certificate.pem.crt</crt.test.certificate>
-            <crt.test.privatekey>/path/to/XXXXXXXX-private.pem.key</crt.test.privatekey>
-            <crt.test.rootca>/path/to/AmazonRootCA1.pem</crt.test.rootca>
-            ... etc ...
-        </properties>
+      <activation>
+        <activeByDefault>true</activeByDefault>
+      </activation>
+      <properties>
+        <crt.test.endpoint>XXXXXXXXXX-ats.iot.us-east-1.amazonaws.com</crt.test.endpoint>
+        <crt.test.certificate>/path/to/certificate.pem.crt</crt.test.certificate>
+        <crt.test.privatekey>/path/to/private.pem.key</crt.test.privatekey>
+        <crt.test.rootca>/path/to/AmazonRootCA1.pem</crt.test.rootca>
+      </properties>
     </profile>
   </profiles>
-</settings>%
+</settings>
 ```
 
-## IDEs
-* CMake is configured to export a compilation database at target/cmake-build/compile_commands.json
-* CLion: Build once with maven, then import the project as a [Compilation Database Project](https://www.jetbrains.com/help/clion/compilation-database.html)
-* VSCode: will detect that this is both a java project and if you have the CMake extension, you can point that at CMakeLists.txt and the compilation database
+## IDE Support
 
-## Debugging
-Tests can be debugged in Java/Kotlin via the built-in tooling in VSCode and IntelliJ. If you need to debug the native code, it's a bit trickier.
+| IDE | Setup |
+|---|---|
+| **CLion** | Build once with Maven, then import as a [Compilation Database Project](https://www.jetbrains.com/help/clion/compilation-database.html) using `target/cmake-build/compile_commands.json` |
+| **VS Code** | Automatically detected as a Java project. Install the CMake extension and point it at `CMakeLists.txt` for native code support |
+| **IntelliJ IDEA** | Open as a Maven project. Java/Kotlin debugging works out of the box |
 
-To debug native code with VSCode or CLion or any other IDE:
-1. Find your ```mvn``` launch script(e.g. ```realpath $(which mvn)```) and pull the command line at the bottom from it. This changes between versions
-   of maven, so it is difficult to give consistent directions.
+> CMake exports a compilation database to `target/cmake-build/compile_commands.json` on every build.
 
-   As an example, for Maven 3.6.0 on Linux:
-   ```/path/to/java -classpath /usr/share/java/plexus-classworlds-2.5.2.jar -Dclassworlds.conf=/usr/share/maven/bin/m2.conf -Dmaven.home=/usr/share/maven -Dlibrary.jansi.path=/usr/share/maven/lib/jansi-native -Dmaven.multiModuleProjectDirectory=. org.codehaus.plexus.classworlds.launcher.Launcher test -DforkCount=0 -Ddebug.native -Dtest=HttpClientConnectionManager#testMaxParallelConnections```
+## Debugging Native Code
 
-   The important parts are:
-    * ```-DforkCount=0``` - prevents the Maven process from forking to run tests, so your debugger will be attached to the right process. You can ignore this if
-      you configure your debugger to attach to child processes.
-    * ```-Ddebug.native``` - Makes CMake compile the JNI bindings and core libraries in debug. By default, we compile in release with symbols, which will help
-      for call stacks, but less so for live debugging.
-2. Set the executable to launch to be your java binary (e.g. ```/usr/bin/java```)
-3. Set the parameters to be the ones used by the ```mvn``` script, as per above
-4. Set the working directory to the `aws-crt-java` directory
-5. On windows, you will need to manually load the PDB via the Modules window in Visual Studio, as it is not embedded in the JAR. It will be in the ```target/cmake-build/lib/windows/<arch>``` folder.
+Java and Kotlin tests can be debugged using the built-in tooling in VS Code and IntelliJ. For **native (C/C++) code**, additional setup is required:
+
+1. **Extract the Maven launch command** -- Find your `mvn` script (e.g., `realpath $(which mvn)`) and extract the Java command at the bottom. Example for Maven 3.6.0 on Linux:
+
+   ```bash
+   /path/to/java \
+     -classpath /usr/share/java/plexus-classworlds-2.5.2.jar \
+     -Dclassworlds.conf=/usr/share/maven/bin/m2.conf \
+     -Dmaven.home=/usr/share/maven \
+     -Dlibrary.jansi.path=/usr/share/maven/lib/jansi-native \
+     -Dmaven.multiModuleProjectDirectory=. \
+     org.codehaus.plexus.classworlds.launcher.Launcher \
+     test -DforkCount=0 -Ddebug.native \
+     -Dtest=HttpClientConnectionManager#testMaxParallelConnections
+   ```
+
+2. **Key flags:**
+   - `-DforkCount=0` -- Prevents Maven from forking a child process, so your debugger stays attached to the right process
+   - `-Ddebug.native` -- Compiles JNI bindings and native libraries in debug mode (default is release with symbols)
+
+3. **Configure your debugger** -- Set the executable to your `java` binary, the arguments to the extracted parameters, and the working directory to `aws-crt-java`
+
+4. **Windows note** -- You may need to manually load the PDB file via the Modules window in Visual Studio. It will be in `target/cmake-build/lib/windows/<arch>/`
+
+## Samples
+
+Explore the included sample projects to get started quickly:
+
+| Sample | Description |
+|---|---|
+| [**MQTT 5.0**](./samples/mqtt5) | MQTT 5.0 client usage examples |
+| [**S3**](./samples/s3) | S3 client operations and transfers |
+| [**Custom Key Ops**](./samples/CustomKeyOps) | Custom key operations for TLS |
+
+## Contributing
+
+Contributions are welcome! Please open an [issue](https://github.com/awslabs/aws-crt-java/issues) or submit a [pull request](https://github.com/awslabs/aws-crt-java/pulls).
+
+## License
+
+This project is licensed under the [Apache 2.0 License](./LICENSE).
